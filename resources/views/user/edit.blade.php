@@ -77,34 +77,75 @@
                             </div>
 
                             <div class="card-body">
+                                @if(session('error'))
+                                <div class="alert alert-danger">
+                                    {{ session('error') }}
+                                </div>
+                                @endif
+
                                 <div class="mb-3">
                                     <label>Nama</label>
-                                    <input type="text" name="name" class="form-control"
-                                        value="{{ $user->nama }}">
+                                    <input type="text" name="name" class="form-control @error('name') is-invalid @enderror"
+                                        value="{{ old('name', $user->nama) }}">
+                                    @error('name')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
                                 </div>
 
                                 <div class="mb-3">
                                     <label>Username</label>
-                                    <input type="text" name="username" class="form-control"
-                                        value="{{ $user->username }}">
+                                    <input type="text" name="username" class="form-control @error('username') is-invalid @enderror"
+                                        value="{{ old('username', $user->username) }}">
+                                    @error('username')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
                                 </div>
 
                                 <div class="mb-3">
                                     <label>Email</label>
-                                    <input type="email" name="email" class="form-control"
-                                        value="{{ $user->email }}">
+                                    <input type="email" name="email" class="form-control @error('email') is-invalid @enderror"
+                                        value="{{ old('email', $user->email) }}">
+                                    @error('email')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
                                 </div>
 
+                                @if($user->role === 'super_admin' || $user->role === 'admin' || $user->role === 'resepsionis')
                                 <div class="mb-3">
-                                    <label>Kelas</label>
-                                    <input type="text" name="kelas" class="form-control"
-                                        value="{{ $user->kelas }}">
+                                    <label>NIP</label>
+                                    <input type="text" name="nip" class="form-control @error('nip') is-invalid @enderror"
+                                        value="{{ old('nip', $user->nip) }}">
+                                    @error('nip')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
                                 </div>
+                                @else
+                                <div class="mb-3">
+                                    <label>Jurusan</label>
+                                    <input type="text" name="jurusan" class="form-control @error('jurusan') is-invalid @enderror"
+                                        value="{{ old('jurusan', $user->jurusan) }}">
+                                    @error('jurusan')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label>NIS</label>
+                                    <input type="text" name="nis" class="form-control @error('nis') is-invalid @enderror"
+                                        value="{{ old('nis', $user->nis) }}">
+                                    @error('nis')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                @endif
 
                                 <div class="mb-3">
                                     <label>No. Telepon</label>
-                                    <input type="text" name="telepon" class="form-control"
-                                        value="{{ $user->nomor_telpon }}">
+                                    <input type="text" name="telepon" class="form-control @error('telepon') is-invalid @enderror"
+                                        value="{{ old('telepon', $user->nomor_telpon) }}">
+                                    @error('telepon')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
                                 </div>
 
                                 <hr>

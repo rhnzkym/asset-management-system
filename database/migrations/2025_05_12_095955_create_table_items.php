@@ -16,14 +16,17 @@ return new class extends Migration
             $table->unsignedBigInteger('cat_id');
             $table->foreignId('room_id')->constrained('rooms')->onDelete('cascade');
             $table->string('item_name', 255);
-            $table->enum('conditions',['good', 'lost', 'broken']);
             $table->integer('qty');
+            $table->integer('good_qty')->default(0);
+            $table->integer('broken_qty')->default(0);
+            $table->integer('lost_qty')->default(0);
             $table->string('photo')->nullable();
+            $table->boolean('is_borrowable')->default(false);
             $table->timestamps();
 
             $table->foreign('cat_id')->references('id')->on('categories')
-            ->onDelete('cascade')
-            ->onUpdate('cascade');
+                ->onDelete('cascade')
+                ->onUpdate('cascade');
         });
     }
 

@@ -56,18 +56,52 @@
                             @enderror
                         </div>
 
-                        <!-- Kelas -->
+                        <!-- Jurusan (untuk siswa) -->
+                        @if($user->role === 'user')
                         <div class="form-group mb-3">
-                            <label for="kelas">Kelas</label>
-                            <input type="text" name="kelas" id="kelas"
-                                class="form-control @error('kelas') is-invalid @enderror"
-                                value="{{ old('kelas', $user->kelas) }}">
-                            @error('kelas')
+                            <label for="jurusan">Jurusan</label>
+                            <select name="jurusan" id="jurusan" class="form-control @error('jurusan') is-invalid @enderror">
+                                <option selected disabled>-- Pilih Jurusan --</option>
+                                <option value="Teknik Komputer Jaringan" @selected(old('jurusan', $user->jurusan) == 'Teknik Komputer Jaringan')>Teknik Komputer Jaringan</option>
+                                <option value="Agribisnis Tanaman Pangan dan Hortikultura" @selected(old('jurusan', $user->jurusan) == 'Agribisnis Tanaman Pangan dan Hortikultura')>Agribisnis Tanaman Pangan dan Hortikultura</option>
+                            </select>
+                            @error('jurusan')
                                 <div class="invalid-feedback">
                                     {{ $message }}
                                 </div>
                             @enderror
                         </div>
+                        @endif
+
+                        <!-- NIS (untuk siswa) -->
+                        @if($user->role === 'user')
+                        <div class="form-group mb-3">
+                            <label for="nis">NIS</label>
+                            <input type="text" name="nis" id="nis"
+                                class="form-control @error('nis') is-invalid @enderror"
+                                value="{{ old('nis', $user->nis) }}">
+                            @error('nis')
+                                <div class="invalid-feedback">
+                                    {{ $message }}
+                                </div>
+                            @enderror
+                        </div>
+                        @endif
+
+                        <!-- NIP (untuk resepsionis dan super admin) -->
+                        @if($user->role === 'resepsionis' || $user->role === 'superadmin')
+                        <div class="form-group mb-3">
+                            <label for="nip">NIP</label>
+                            <input type="text" name="nip" id="nip"
+                                class="form-control @error('nip') is-invalid @enderror"
+                                value="{{ old('nip', $user->nip) }}">
+                            @error('nip')
+                                <div class="invalid-feedback">
+                                    {{ $message }}
+                                </div>
+                            @enderror
+                        </div>
+                        @endif
 
                         <!-- Nomor Telpon -->
                         <div class="form-group mb-3">
@@ -107,6 +141,15 @@
                                 </div>
                             @enderror
                         </div>
+
+                        <!-- Password Confirmation -->
+                        <div class="form-group mb-3">
+                            <label for="password_confirmation">Konfirmasi Password</label>
+                            <input type="password" name="password_confirmation" id="password_confirmation"
+                                class="form-control"
+                                placeholder="Konfirmasi password">
+                            <small class="text-muted">Masukkan ulang password untuk memastikan tidak ada kesalahan ketik</small>
+                        </div>
                     </div>
 
                     <div class="card-footer">
@@ -130,6 +173,15 @@
                 });
 
                 function disableSubmit(btn) {
+                    // Check password confirmation if password is filled
+                    const password = document.getElementById('password').value;
+                    const passwordConfirmation = document.getElementById('password_confirmation').value;
+
+                    if (password && password !== passwordConfirmation) {
+                        alert('Password dan konfirmasi password tidak sama!');
+                        return false;
+                    }
+
                     btn.disabled = true;
                     btn.innerHTML =
                         `<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Saving...`;

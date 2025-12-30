@@ -15,7 +15,9 @@ return new class extends Migration
             $table->id();
             $table->foreignId('location_id')->constrained('locations')->onDelete('cascade');
             $table->string('name');
-            $table->double('area')->nullable(); 
+            $table->double('length')->nullable(); // Length in meters
+            $table->double('width')->nullable(); // Width in meters
+            $table->double('area')->nullable(); // Area in square meters
             $table->string('photo')->nullable();
             $table->boolean('status');
             $table->timestamps();

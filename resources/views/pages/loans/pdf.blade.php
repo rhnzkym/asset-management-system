@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="utf-8">
-    <title>Borrow List PDF</title>
+    <title>Item Loan List PDF</title>
     <style>
         body {
             font-family: sans-serif;
@@ -83,7 +83,7 @@
 </head>
 
 <body>
-    @foreach ($borrows as $chunkIndex => $chunk)
+    @foreach ($item_loans as $chunkIndex => $chunk)
         @if ($chunkIndex > 0)
             <div class="page-break"></div>
         @endif
@@ -103,7 +103,8 @@
             </div>
         </div>
 
-        <h3 style="text-align: center;">Daftar Peminjaman Barang</h3>
+        <h3 style="text-align: center;">Daftar Peminjaman Barang (Item Loans)</h3>
+        <p style="text-align: center; margin-bottom: 15px;"><strong>{{ $filterText ?? 'Semua Peminjaman' }}</strong></p>
 
         <table>
             <thead>
@@ -118,22 +119,26 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach ($chunk as $borrow)
+                @foreach ($chunk as $loan)
                     <tr>
                         <td>{{ $loop->parent->index * 10 + $loop->index + 1 }}</td>
-                        <td>{{ $borrow->user->nama ?? '-' }}</td>
-                        <td>{{ $borrow->item->item_name ?? '-' }}</td>
-                        <td>{{ $borrow->jumlah }}</td>
-                        <td>{{ ucfirst($borrow->status) }}</td>
-                        <td>{{ $borrow->tanggal_pinjam ? \Carbon\Carbon::parse($borrow->tanggal_pinjam)->format('d-m-Y') : '-' }}
+                        <td>{{ $loan->user->nama ?? '-' }}</td>
+                        <td>{{ $loan->item->item_name ?? '-' }}</td>
+                        <td>{{ $loan->jumlah }}</td>
+                        <td>{{ ucfirst($loan->status) }}</td>
+                        <td>{{ $loan->tanggal_pinjam ? \Carbon\Carbon::parse($loan->tanggal_pinjam)->format('d-m-Y') : '-' }}
                         </td>
-                        <td>{{ $borrow->tanggal_kembali ? \Carbon\Carbon::parse($borrow->tanggal_kembali)->format('d-m-Y') : '-' }}
+                        <td>{{ $loan->tanggal_kembali ? \Carbon\Carbon::parse($loan->tanggal_kembali)->format('d-m-Y') : '-' }}
                         </td>
                     </tr>
                 @endforeach
             </tbody>
         </table>
     @endforeach
+    
+    <div style="position: fixed; bottom: 0; width: 100%; border-top: 1px solid #000; padding-top: 10px; font-size: 10px;">
+        <p>Dicetak oleh: {{ Auth::user()->nama }} ({{ date('d-m-Y H:i:s') }})</p>
+    </div>
 </body>
 
 </html>

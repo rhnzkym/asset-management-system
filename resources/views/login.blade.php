@@ -58,15 +58,34 @@
                     <div class="col-md-6">
                         <div class="card shadow">
                             <h3 class="text-center mb-4">Login Akun</h3>
+                            
+                            @if(session('info'))
+                                <div class="alert alert-info">
+                                    {{ session('info') }}
+                                </div>
+                            @endif
+                            
+                            @if($errors->has('status'))
+                                <div class="alert alert-warning">
+                                    {{ $errors->first('status') }}
+                                </div>
+                            @endif
+                            
                             <form method="POST" action="{{ route('login') }}">
                                 @csrf
                                 <div class="mb-3">
                                     <label>Username</label>
-                                    <input type="text" name="username" class="form-control" required autofocus>
+                                    <input type="text" name="username" class="form-control @error('username') is-invalid @enderror" value="{{ old('username') }}" required autofocus>
+                                    @error('username')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
                                 </div>
                                 <div class="mb-3">
                                     <label>Password</label>
-                                    <input type="password" name="password" class="form-control" required>
+                                    <input type="password" name="password" class="form-control @error('password') is-invalid @enderror" required>
+                                    @error('password')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
                                 </div>
                                 <button type="submit" class="btn btn-primary">Login</button>
                             </form>

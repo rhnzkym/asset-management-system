@@ -4,35 +4,77 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use App\Models\Item;
+use App\Models\Room;
 use App\Models\Category;
-use App\Models\Location;
 
 class ItemSeeder extends Seeder
 {
     public function run(): void
     {
-        $categoryIds = Category::pluck('id')->toArray();
-        $roomIds = Location::pluck('id')->toArray();
-
-        $itemNames = [
-            'Proyektor Epson', 'Laptop Lenovo', 'Mouse Logitech', 'Keyboard Mechanical',
-            'Seragam Pramuka', 'Jas Lab', 'Sepatu Olahraga', 'Snack Ringan', 'Buku Biologi',
-            'Alat Ukur Panjang', 'Kursi Lipat', 'Meja Guru', 'Whiteboard', 'Printer Canon',
-            'Scanner Epson', 'Mikroskop', 'Tabung Reaksi', 'Lap Pembersih', 'Sapu Lidi',
-            'Tempat Sampah', 'Pulpen Hitam', 'Pensil 2B', 'Penggaris Besi', 'Bola Basket',
-            'Net Voli', 'Buku Sejarah', 'Laptop ASUS', 'Router WiFi', 'Kipas Angin', 'AC Portable'
+        $rooms = Room::all();
+        $categories = Category::all();
+        
+        $items = [
+            [
+                'name' => 'Laptop',
+                'category' => 'Elektronik',
+                'qty' => 5,
+                'is_borrowable' => true
+            ],
+            [
+                'name' => 'Proyektor',
+                'category' => 'Elektronik',
+                'qty' => 3,
+                'is_borrowable' => true
+            ],
+            [
+                'name' => 'Meja',
+                'category' => 'Furniture',
+                'qty' => 10,
+                'is_borrowable' => false
+            ],
+            [
+                'name' => 'Kursi',
+                'category' => 'Furniture',
+                'qty' => 20,
+                'is_borrowable' => false
+            ],
+            [
+                'name' => 'Buku Tulis',
+                'category' => 'Alat Tulis',
+                'qty' => 50,
+                'is_borrowable' => true
+            ],
+            [
+                'name' => 'Bola Basket',
+                'category' => 'Peralatan Olahraga',
+                'qty' => 5,
+                'is_borrowable' => true
+            ],
+            [
+                'name' => 'Mikroskop',
+                'category' => 'Peralatan Laboratorium',
+                'qty' => 3,
+                'is_borrowable' => true
+            ]
         ];
 
-        foreach ($itemNames as $name) {
+        foreach ($items as $itemData) {
+            $category = $categories->firstWhere('cat_name', $itemData['category']);
+            $room = $rooms->random();
+            
             Item::create([
-                'cat_id' => fake()->randomElement($categoryIds),
-                'room_id' => fake()->randomElement($roomIds),
-                'item_name' => $name,
-                'conditions' => fake()->randomElement(['good', 'lost', 'broken']),
-                'qty' => fake()->numberBetween(1, 20),
-                'created_at' => now(),
-                'updated_at' => now(),
+                'cat_id' => $category->id,
+                'room_id' => $room->id,
+                'item_name' => $itemData['name'],
+                'qty' => $itemData['qty'],
+                'good_qty' => $itemData['qty'],
+                'broken_qty' => 0,
+                'lost_qty' => 0,
+                'photo' => null,
+                'is_borrowable' => $itemData['is_borrowable'],
+                'is_active' => true
             ]);
         }
     }
-}
+} 

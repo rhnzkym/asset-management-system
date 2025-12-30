@@ -14,7 +14,12 @@
         </ol>
     </nav>
 
-    <h3 class="mb-4">Item di Ruangan: {{ $room->name }}</h3>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3>{{ $filterText }}</h3>
+        <a href="{{ route('items.export-pdf', ['room' => $room->id]) }}" class="btn btn-danger">
+            <i class="fas fa-file-pdf"></i> Export PDF
+        </a>
+    </div>
 
     {{-- Table --}}
     <div class="row">
@@ -28,7 +33,6 @@
                                     <th>No</th>
                                     <th>Name</th>
                                     <th>Category</th>
-                                    <th>Condition</th>
                                     <th>Quantity</th>
                                     <th>Room</th>
                                     <th>Action</th>
@@ -40,7 +44,6 @@
                                         <td>{{ $items->firstItem() + $index }}</td>
                                         <td>{{ $item->item_name }}</td>
                                         <td>{{ $item->category->cat_name }}</td>
-                                        <td>{{ ucfirst($item->conditions) }}</td>
                                         <td>{{ $item->qty }}</td>
                                         <td>{{ $item->room->name }}</td>
                                         <td>
@@ -64,7 +67,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="7">Data Not Found</td>
+                                        <td colspan="6">Data Not Found</td>
                                     </tr>
                                 @endforelse
                             </tbody>

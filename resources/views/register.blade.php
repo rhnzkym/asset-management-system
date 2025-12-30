@@ -82,11 +82,24 @@
                                 </div>
 
                                 <div class="mb-3">
-                                    <label>Kelas</label>
-                                    <input type="text" name="kelas"
-                                        class="form-control @error('kelas') is-invalid @enderror"
-                                        value="{{ old('kelas') }}" placeholder="Contoh: XII RPL 1">
-                                    @error('kelas')
+                                    <label>Jurusan</label>
+                                    <select name="jurusan" class="form-control @error('jurusan') is-invalid @enderror" required>
+                                        <option value="" disabled selected>Pilih Jurusan</option>
+                                        @foreach($jurusanOptions as $jurusan)
+                                            <option value="{{ $jurusan }}" {{ old('jurusan') == $jurusan ? 'selected' : '' }}>{{ $jurusan }}</option>
+                                        @endforeach
+                                    </select>
+                                    @error('jurusan')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
+                                <div class="mb-3">
+                                    <label>NIS (Nomor Induk Siswa)</label>
+                                    <input type="text" name="nis"
+                                        class="form-control @error('nis') is-invalid @enderror"
+                                        value="{{ old('nis') }}" placeholder="Masukkan Nomor Induk Siswa" required>
+                                    @error('nis')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
@@ -128,6 +141,9 @@
                                 </div>
 
                                 <button type="submit" class="btn btn-primary">Register</button>
+                                <div class="alert alert-info mt-3">
+                                    <small>Catatan: Setelah registrasi, akun Anda akan menunggu persetujuan dari admin sebelum dapat digunakan.</small>
+                                </div>
                             </form>
 
                             <div class="mt-4 text-center">

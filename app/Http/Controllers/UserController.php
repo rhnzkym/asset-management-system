@@ -12,13 +12,28 @@ class UserController extends Controller
 {
     public function index()
     {
-        $users = User::paginate(10);
+        $users = User::where('status', 'active')->paginate(10);
         return view('pages.users.index', compact('users'));
+    }
+    
+    public function pendingUsers()
+    {
+        $users = User::where('status', 'pending')->paginate(10);
+        return view('pages.users.pending', compact('users'));
     }
 
     public function create()
     {
-        return view('pages.users.create');
+        $jurusanOptions = [
+            'Agribisnis Tanaman Pangan dan Hortikultura',
+            'Teknik Komputer Jaringan'
+        ];
+        return view('pages.users.create', compact('jurusanOptions'));
+    }
+    
+    public function createReceptionist()
+    {
+        return view('pages.users.create_receptionist');
     }
 
     public function store(Request $request)
@@ -26,7 +41,8 @@ class UserController extends Controller
         $validated = $request->validate([
             'nama' => 'required|string|max:255',
             'username' => 'required|string|max:50|unique:users',
-            'kelas' => 'nullable|string|max:50',
+            'jurusan' => 'required|string|max:100',
+            'nis' => 'required|string|max:20|unique:users',
             'nomor_telpon' => 'nullable|string|max:15',
             'email' => 'required|email|unique:users',
             'password' => 'required|min:6|confirmed',
@@ -34,10 +50,31 @@ class UserController extends Controller
         ]);
 
         $validated['password'] = Hash::make($request->password);
+        $validated['status'] = 'active'; // Admin-created accounts are automatically active
 
         User::create($validated);
 
         return redirect('/user')->with('success', 'User has been added');
+    }
+    
+    public function storeReceptionist(Request $request)
+    {
+        $validated = $request->validate([
+            'nama' => 'required|string|max:255',
+            'username' => 'required|string|max:50|unique:users',
+            'nip' => 'required|string|max:20|unique:users',
+            'nomor_telpon' => 'nullable|string|max:15',
+            'email' => 'required|email|unique:users',
+            'password' => 'required|min:6|confirmed'
+        ]);
+
+        $validated['password'] = Hash::make($request->password);
+        $validated['role'] = 'resepsionis';
+        $validated['status'] = 'active';
+
+        User::create($validated);
+
+        return redirect('/user')->with('success', 'Receptionist has been added');
     }
 
     public function edit($id)
@@ -49,26 +86,28 @@ class UserController extends Controller
     public function update(Request $request, $id)
     {
         $user = User::findOrFail($id);
-
         $validated = $request->validate([
             'nama' => 'required|string|max:255',
-            'username' => ['required', 'string', 'max:50', Rule::unique('users')->ignore($user->id)],
-            'kelas' => 'nullable|string|max:50',
-            'nomor_telpon' => 'nullable|string|max:15',
-            'email' => ['required', 'email', Rule::unique('users')->ignore($user->id)],
-            'password' => 'nullable|min:6|confirmed',
+            'username' => 'required|string|max:50|unique:users,username,' . $id,
+            'email' => 'required|email|unique:users,email,' . $id,
             'role' => ['required', Rule::in(['super_admin', 'resepsionis', 'user'])],
+            'jurusan' => 'nullable|string|max:100',
+            'nis' => 'nullable|string|max:20|unique:users,nis,' . $id,
+            'nip' => 'nullable|string|max:20|unique:users,nip,' . $id,
+            'nomor_telpon' => 'nullable|string|max:15',
+            'password' => 'nullable|min:6|confirmed',
         ]);
 
-        if ($request->filled('password')) {
-            $validated['password'] = Hash::make($request->password);
-        } else {
+        // Hapus password dari validated jika tidak diisi
+        if (!$request->filled('password')) {
             unset($validated['password']);
+        } else {
+            $validated['password'] = Hash::make($request->password);
         }
 
         $user->update($validated);
 
-        return redirect('/user')->with('success', 'User has been updated');
+        return redirect('/user')->with('success', 'User berhasil diperbarui');
     }
 
     public function destroy($id)
@@ -102,13 +141,25 @@ public function updateProfile(Request $request)
 {
     $user = User::findOrFail(Auth::id());
 
-    $rules = [
-        'name' => 'required|string|max:255',
-        'username' => 'required|string|max:255|unique:users,username,' . $user->id,
-        'email' => 'required|email|max:255|unique:users,email,' . $user->id,
-        'kelas' => 'nullable|string|max:255',
-        'nomor_telpon' => 'nullable|string|max:20',
-    ];
+    // Different validation rules based on role
+    if ($user->role === 'super_admin' || $user->role === 'admin' || $user->role === 'resepsionis') {
+        $rules = [
+            'name' => 'required|string|max:255',
+            'username' => 'required|string|max:255|unique:users,username,' . $user->id,
+            'email' => 'required|email|max:255|unique:users,email,' . $user->id,
+            'nip' => 'required|string|max:20|unique:users,nip,' . $user->id,
+            'telepon' => 'nullable|string|max:20',
+        ];
+    } else {
+        $rules = [
+            'name' => 'required|string|max:255',
+            'username' => 'required|string|max:255|unique:users,username,' . $user->id,
+            'email' => 'required|email|max:255|unique:users,email,' . $user->id,
+            'jurusan' => 'required|string|max:100',
+            'nis' => 'required|string|max:20|unique:users,nis,' . $user->id,
+            'telepon' => 'nullable|string|max:20',
+        ];
+    }
 
     if ($request->filled('password')) {
         $rules['password'] = 'required|string|min:6|confirmed';
@@ -116,11 +167,18 @@ public function updateProfile(Request $request)
 
     $validated = $request->validate($rules);
 
-    // Ganti field sesuai struktur tabel
+    // Update user data
     $user->nama = $validated['name'];
     $user->username = $validated['username'];
     $user->email = $validated['email'];
-    $user->kelas = $validated['kelas'] ?? null;
+    
+    if ($user->role === 'super_admin' || $user->role === 'admin' || $user->role === 'resepsionis') {
+        $user->nip = $validated['nip'];
+    } else {
+        $user->jurusan = $validated['jurusan'];
+        $user->nis = $validated['nis'];
+    }
+    
     $user->nomor_telpon = $validated['telepon'] ?? null;
 
     if ($request->filled('password')) {
@@ -132,4 +190,21 @@ public function updateProfile(Request $request)
     return redirect()->route('profile')->with('success', 'Profil berhasil diperbarui.');
 }
 
+    public function approveUser($id)
+    {
+        $user = User::findOrFail($id);
+        $user->status = 'active';
+        $user->save();
+        
+        return redirect()->back()->with('success', 'User has been approved');
+    }
+    
+    public function rejectUser($id)
+    {
+        $user = User::findOrFail($id);
+        $user->status = 'rejected';
+        $user->save();
+        
+        return redirect()->back()->with('success', 'User has been rejected');
+    }
 }

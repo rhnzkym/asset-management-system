@@ -10,16 +10,22 @@ class User extends Authenticatable
     use Notifiable;
 
     protected $fillable = [
-        'nama', 'username', 'kelas', 'nomor_telpon', 'email', 'password', 'role',
+        'nama', 'username', 'jurusan', 'nomor_telpon', 'email', 'nis', 'nip', 'password', 'role', 'status',
     ];
 
     protected $hidden = [
         'password', 'remember_token',
     ];
 
-    public function borrow()
+    // Relasi ke semua peminjaman item (baik manual maupun dari pinjam ruangan)
+    public function itemLoans()
     {
-        return $this->hasMany(Borrow::class);
+        return $this->hasMany(ItemLoan::class);
     }
 
+    // Relasi ke semua peminjaman ruangan
+    public function roomLoans()
+    {
+        return $this->hasMany(RoomLoan::class);
+    }
 }

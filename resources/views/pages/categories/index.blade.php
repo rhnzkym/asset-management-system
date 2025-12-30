@@ -42,12 +42,12 @@
                                                     <i class="fas fa-pen"></i>
                                                 </a>
                                                 <button type="button" class="btn btn-sm btn-danger mx-1"
-                                                    data-bs-toggle="modal" data-bs-target="#confDelete-{{ $category->id }}">
-                                                    <i class="fas fa-trash"></i>
+                                                    onclick="showDeactivateModal({{ $category->id }}, '{{ addslashes($category->cat_name) }}')"
+                                                    title="Nonaktifkan">
+                                                    <i class="fas fa-ban"></i>
                                                 </button>
                                             </div>
                                         </td>
-                                        @include('pages.categories.conf-delete')
                                     </tr>
                                 @empty
                                     <tr>
@@ -68,4 +68,48 @@
             </div>
         </div>
     </div>
+
+    <!-- Modal Nonaktifkan -->
+    <div class="modal fade" id="deactivateModal" tabindex="-1" aria-labelledby="deactivateModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deactivateModalLabel">Nonaktifkan Kategori</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="deactivateForm" method="POST">
+                    @csrf
+                    @method('DELETE')
+                    <div class="modal-body">
+                        <p>Anda akan menonaktifkan: <strong id="itemName"></strong></p>
+                        <div class="mb-3">
+                            <label for="deactivateReason" class="form-label">Alasan Nonaktif <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="deactivateReason" name="reason" rows="3" 
+                                      placeholder="Contoh: Kategori sudah tidak digunakan" required></textarea>
+                            <small class="text-muted">Alasan ini akan dicatat dalam sistem</small>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-ban"></i> Nonaktifkan
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 @endsection
+
+@push('scripts')
+<script>
+function showDeactivateModal(id, name) {
+    document.getElementById('itemName').textContent = name;
+    document.getElementById('deactivateForm').action = `/category/${id}`;
+    document.getElementById('deactivateReason').value = '';
+    
+    const modal = new bootstrap.Modal(document.getElementById('deactivateModal'));
+    modal.show();
+}
+</script>
+@endpush

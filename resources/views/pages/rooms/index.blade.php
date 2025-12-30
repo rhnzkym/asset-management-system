@@ -8,9 +8,59 @@
             <a href="{{ route('rooms.create') }}" class="btn btn-sm btn-primary shadow-sm">
                 <i class="fas fa-plus fa-sm text-white-50"></i> Add Room
             </a>
-            <a href="{{ route('rooms.export.pdf') }}" class="btn btn-sm btn-danger shadow-sm">
+            <a href="{{ route('rooms.export.pdf', request()->query()) }}" class="btn btn-sm btn-danger shadow-sm">
                 <i class="fas fa-file-pdf fa-sm text-white-50"></i> Export PDF
             </a>
+        </div>
+    </div>
+
+    {{-- Search Filter --}}
+    <div class="bg-white shadow-sm rounded-lg mb-4">
+        <div class="p-4">
+            <form action="{{ route('rooms.index') }}" method="GET">
+                <div class="row g-3">
+                    {{-- Search Input --}}
+                    <div class="col-md-4">
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0">
+                                <i class="fas fa-search text-muted"></i>
+                            </span>
+                            <input type="text" 
+                                class="form-control border-start-0" 
+                                id="search" 
+                                name="search" 
+                                value="{{ request('search') }}" 
+                                placeholder="Cari ruangan...">
+                        </div>
+                    </div>
+
+                    {{-- Location Filter --}}
+                    <div class="col-md-3">
+                        <select class="form-select" id="location" name="location">
+                            <option value="">Semua Lokasi</option>
+                            @foreach (App\Models\Location::all() as $location)
+                                <option value="{{ $location->id }}" {{ request('location') == $location->id ? 'selected' : '' }}>
+                                    {{ $location->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    {{-- Submit Button --}}
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-filter me-1"></i> Filter
+                        </button>
+                    </div>
+
+                    {{-- Reset Button --}}
+                    <div class="col-md-2">
+                        <a href="{{ route('rooms.index') }}" class="btn btn-secondary w-100">
+                            <i class="fas fa-sync-alt me-1"></i> Reset
+                        </a>
+                    </div>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -56,12 +106,12 @@
                                                     <i class="fas fa-pen"></i>
                                                 </a>
                                                 <button type="button" class="btn btn-sm btn-danger mx-1"
-                                                    data-bs-toggle="modal" data-bs-target="#confDelete-{{ $room->id }}">
-                                                    <i class="fas fa-trash"></i>
+                                                    onclick="showDeactivateModal({{ $room->id }}, '{{ addslashes($room->name) }}')"
+                                                    title="Nonaktifkan">
+                                                    <i class="fas fa-ban"></i>
                                                 </button>
                                             </div>
                                         </td>
-                                        @include('pages.rooms.conf-delete')
                                     </tr>
                                 @empty
                                     <tr>
@@ -80,4 +130,48 @@
             </div>
         </div>
     </div>
+
+    <!-- Modal Nonaktifkan -->
+    <div class="modal fade" id="deactivateModal" tabindex="-1" aria-labelledby="deactivateModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deactivateModalLabel">Nonaktifkan Ruangan</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="deactivateForm" method="POST">
+                    @csrf
+                    @method('DELETE')
+                    <div class="modal-body">
+                        <p>Anda akan menonaktifkan: <strong id="itemName"></strong></p>
+                        <div class="mb-3">
+                            <label for="deactivateReason" class="form-label">Alasan Nonaktif <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="deactivateReason" name="reason" rows="3" 
+                                      placeholder="Contoh: Ruangan sedang direnovasi" required></textarea>
+                            <small class="text-muted">Alasan ini akan dicatat dalam sistem</small>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-ban"></i> Nonaktifkan
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 @endsection
+
+@push('scripts')
+<script>
+function showDeactivateModal(id, name) {
+    document.getElementById('itemName').textContent = name;
+    document.getElementById('deactivateForm').action = `/rooms/${id}`;
+    document.getElementById('deactivateReason').value = '';
+    
+    const modal = new bootstrap.Modal(document.getElementById('deactivateModal'));
+    modal.show();
+}
+</script>
+@endpush

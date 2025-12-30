@@ -103,7 +103,8 @@
             </div>
         </div>
 
-        <h3 style="text-align: center;">Daftar Inventaris Asset</h3>
+        <h3 style="text-align: center;">Daftar Lokasi</h3>
+        <p style="text-align: center; margin-bottom: 15px;"><strong>{{ $filterText ?? 'Semua Lokasi' }}</strong></p>
 
         <table>
             <thead>
@@ -129,6 +130,9 @@
         </table>
     @endforeach
 
+    <div style="position: fixed; bottom: 0; width: 100%; border-top: 1px solid #000; padding-top: 10px; font-size: 10px;">
+        <p>Dicetak oleh: {{ Auth::user()->nama }} ({{ date('d-m-Y H:i:s') }})</p>
+    </div>
 </body>
 
 </html>

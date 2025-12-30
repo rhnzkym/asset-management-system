@@ -2,36 +2,44 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use App\Models\Room;
 use App\Models\Location;
 
 class RoomSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        $faker = \Faker\Factory::create('id_ID');
-
-        $locationIds = Location::pluck('id')->toArray();
-        $roomNames = [
-            'Ruang Kelas 1', 'Ruang Kelas 2', 'Ruang Kelas 3', 'Lab Komputer',
-            'Lab IPA', 'Perpustakaan', 'Ruang Guru', 'Ruang Kepala Sekolah',
-            'Ruang TU', 'Gudang', 'Aula', 'Ruang BK', 'UKS', 'Mushola'
+        $locations = Location::all();
+        
+        // Define an array of school room names (one per location)
+        $schoolRooms = [
+            'Kelas 1',
+            'Ruang Ibadah',
+            'Ruang Kepala Sekolah',
+            'Laboratorium Komputer',
+            'Perpustakaan',
+            'Ruang Guru',
         ];
-
-        foreach ($roomNames as $name) {
+        
+        // Loop through each location and assign one room type to each
+        $i = 0;
+        foreach ($locations as $location) {
+            // Use modulo to cycle through room types if more locations than room types
+            $roomIndex = $i % count($schoolRooms);
+            
+            // Create one room for this location
             Room::create([
-                'location_id' => $faker->randomElement($locationIds),
-                'name' => $name,
-                'area' => $faker->numberBetween(20, 150),
-                'status' => $faker->numberBetween(0, 1), // 0 = tidak aktif, 1 = aktif
-                'created_at' => now(),
-                'updated_at' => now(),
+                'name' => $schoolRooms[$roomIndex],
+                'location_id' => $location->id,
+                'length' => 10.00,
+                'width' => 8.00,
+                'area' => 80.00,
+                'photo' => null,
+                'status' => true
             ]);
+            
+            $i++;
         }
     }
-}
+} 

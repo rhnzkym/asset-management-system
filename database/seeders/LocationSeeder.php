@@ -2,27 +2,36 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use App\Models\Location;
 
 class LocationSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        $faker = \Faker\Factory::create('id_ID');
+        $locations = [
+            [
+                'name' => 'Gedung A',
+                'address' => 'Jl. Pendidikan No. 1',
+                'area' => 500.00,
+                'photo' => null
+            ],
+            [
+                'name' => 'Gedung B',
+                'address' => 'Jl. Pendidikan No. 2',
+                'area' => 450.00,
+                'photo' => null
+            ],
+            [
+                'name' => 'Gedung C',
+                'address' => 'Jl. Pendidikan No. 3',
+                'area' => 400.00,
+                'photo' => null
+            ],
+        ];
 
-        for ($i = 1; $i <= 10; $i++) {
-            Location::create([
-                'name' => 'Gedung ' . chr(64 + $i), // Gedung A, B, C, dst
-                'address' => $faker->address,
-                'area' => $faker->numberBetween(100, 1000), // luas m2
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
+        foreach ($locations as $location) {
+            Location::create($location);
         }
     }
-}
+} 

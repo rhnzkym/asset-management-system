@@ -75,12 +75,35 @@
                             <p><strong>Username:</strong> {{ $user->username }}</p>
                             <p>
                                 <strong>Email:</strong>
-                                {{ substr($user->email, 0, 3) . str_repeat('*', strpos($user->email, '@') - 3) . substr($user->email, strpos($user->email, '@')) }}
+                                @php
+                                    $emailParts = explode('@', $user->email);
+                                    $username = $emailParts[0];
+                                    $domain = $emailParts[1] ?? '';
+                                    $visibleChars = min(3, strlen($username));
+                                    $hiddenChars = max(0, strlen($username) - $visibleChars);
+                                    $maskedEmail = substr($username, 0, $visibleChars) . str_repeat('*', $hiddenChars) . '@' . $domain;
+                                @endphp
+                                {{ $maskedEmail }}
                             </p>
-                            <p><strong>Kelas:</strong> {{ $user->kelas ?? '-' }}</p>
+                            <p><strong>Jurusan:</strong> {{ $user->jurusan ?? '-' }}</p>
+                            @if($user->role === 'user')
+                            <p><strong>NIS:</strong> {{ $user->nis ?? '-' }}</p>
+                            @elseif($user->role === 'resepsionis')
+                            <p><strong>NIP:</strong> {{ $user->nip ?? '-' }}</p>
+                            @endif
                             <p>
                                 <strong>No. Telepon:</strong>
-                                {{ str_repeat('*', strlen($user->nomor_telpon) - 4) . substr($user->nomor_telpon, -4) }}
+                                @php
+                                    if (!$user->nomor_telpon) {
+                                        $maskedPhone = '-';
+                                    } else {
+                                        $phoneLength = strlen($user->nomor_telpon);
+                                        $visibleDigits = min(4, $phoneLength);
+                                        $hiddenDigits = max(0, $phoneLength - $visibleDigits);
+                                        $maskedPhone = str_repeat('*', $hiddenDigits) . substr($user->nomor_telpon, -$visibleDigits);
+                                    }
+                                @endphp
+                                {{ $maskedPhone }}
                             </p>
                             <p class="text-muted mt-3">Terdaftar sejak {{ $user->created_at->format('d M Y') }}</p>
                         </div>

@@ -83,6 +83,10 @@
 </head>
 
 <body>
+    @php
+        $counter = 1;
+    @endphp
+
     @foreach ($items as $chunkIndex => $chunk)
         @if ($chunkIndex > 0)
             <div class="page-break"></div>
@@ -104,32 +108,37 @@
         </div>
 
         <h3 style="text-align: center;">Daftar Inventaris Asset</h3>
+        <p style="text-align: center; margin-bottom: 15px;"><strong>{{ $filterText ?? 'Semua Item' }}</strong></p>
 
         <table>
             <thead>
                 <tr>
                     <th>No</th>
-                    <th>Name</th>
-                    <th>Category</th>
-                    <th>Condition</th>
-                    <th>Quantity</th>
-                    <th>Room</th>
+                    <th>Nama Item</th>
+                    <th>Kategori</th>
+                    <th>Lokasi</th>
+                    <th>Ruangan</th>
+                    <th>Total Qty</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach ($chunk as $item)
                     <tr>
-                        <td>{{ $loop->parent->index * 10 + $loop->index + 1 }}</td>
+                        <td>{{ $counter++ }}</td>
                         <td>{{ $item->item_name }}</td>
                         <td>{{ $item->category->cat_name }}</td>
-                        <td>{{ ucfirst($item->conditions) }}</td>
-                        <td>{{ $item->qty }}</td>
+                        <td>{{ $item->room->location->name }}</td>
                         <td>{{ $item->room->name }}</td>
+                        <td>{{ $item->qty }}</td>
                     </tr>
                 @endforeach
             </tbody>
         </table>
     @endforeach
+    
+    <div style="position: fixed; bottom: 0; width: 100%; border-top: 1px solid #000; padding-top: 10px; font-size: 10px;">
+        <p>Dicetak oleh: {{ Auth::user()->nama }} ({{ date('d-m-Y H:i:s') }})</p>
+    </div>
 </body>
 
 </html>

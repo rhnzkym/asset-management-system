@@ -3,15 +3,15 @@
 @section('content')
     <!-- Page Heading -->
     <div class="d-sm-flex align-items-center justify-content-between mb-4">
-        <h1 class="h3 mb-0 text-gray-800">ADD CATEGORY</h1>
+        <h1 class="h3 mb-0 text-gray-800">EDIT CATEGORY</h1>
     </div>
 
     {{-- Form Add Category --}}
     <div class="row">
         <div class="col">
-            <form action="/category" method="POST">
+            <form action="{{ route('category.update', $category->id) }}" method="POST">
                 @csrf
-                @method('POST')
+                @method('PUT')
                 <div class="card">
                     <div class="card-body">
                         <div class="form-group mb-3">
@@ -39,7 +39,7 @@
                     </div>
                     <div class="card-footer">
                         <div class="d-flex justify-content-end" style="gap: 7px;">
-                            <a href="/category" class="btn btn-outline-secondary">
+                            <a href="{{ route('category.index') }}" class="btn btn-outline-secondary">
                                 Back
                             </a>
                             <button type="submit" class="btn btn-primary" onclick="disableSubmit(this)">

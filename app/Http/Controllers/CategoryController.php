@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\category;
+use App\Models\Category;
 use App\Models\Item;
 use Barryvdh\DomPDF\Facade\Pdf as FacadePdf;
 use Barryvdh\DomPDF\PDF as DomPDFPDF;
@@ -56,12 +56,32 @@ class CategoryController extends Controller
         return redirect('/category')->with('success', 'Category has been updated');
     }
 
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
         $category = Category::findOrFail($id);
-        $category->delete();
 
-        return redirect('/category')->with('success', 'Category has been deleted');
+        // Validate reason
+        $request->validate([
+            'reason' => 'required|string|max:500'
+        ], [
+            'reason.required' => 'Alasan nonaktif harus diisi',
+            'reason.max' => 'Alasan nonaktif maksimal 500 karakter'
+        ]);
+
+        // Check if category is associated with any active items
+        $itemCount = Item::where('cat_id', $id)->where('is_active', true)->count();
+
+        $reason = 'Dinonaktifkan: ' . $request->reason;
+
+        if ($itemCount > 0) {
+            // Category has active items, use cascading soft delete
+            $category->cascadeSoftDelete($reason . ' - cascaded to ' . $itemCount . ' items');
+            return redirect('/category')->with('success', 'Kategori dan ' . $itemCount . ' item terkait berhasil dinonaktifkan.');
+        } else {
+            // No active items using this category, proceed with soft delete
+            $category->softDelete($reason);
+            return redirect('/category')->with('success', 'Kategori berhasil dinonaktifkan.');
+        }
     }
 
     public function exportPdf()

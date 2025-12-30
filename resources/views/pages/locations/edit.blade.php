@@ -9,7 +9,7 @@
     {{-- Form Edit Location --}}
     <div class="row">
         <div class="col">
-            <form action="{{ route('locations.edit', $location->id) }}" method="POST">
+            <form action="{{ route('locations.update', $location->id) }}" method="POST">
                 @csrf
                 @method('PUT')
                 <div class="card">
